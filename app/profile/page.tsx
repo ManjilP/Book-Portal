@@ -11,7 +11,7 @@ interface Profile {
   email: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: string;
+  profile_picture_url?: string;
 }
 
 export default function ProfilePage() {
@@ -137,7 +137,7 @@ export default function ProfilePage() {
     );
   }
 
-  const avatarSrc = preview || profile?.profile_picture || null;
+  const avatarSrc = preview || profile?.profile_picture_url || null;
 
   return (
     <div className="container">
@@ -155,7 +155,7 @@ export default function ProfilePage() {
           <div style={{ marginBottom: "20px" }}>
             {avatarSrc ? (
               <img
-                src={avatarSrc}
+                src={`${avatarSrc}`}
                 alt="Profile"
                 style={{ width: "100px", height: "100px", borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)" }}
               />
