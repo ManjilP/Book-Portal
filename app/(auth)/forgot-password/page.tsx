@@ -18,7 +18,9 @@ export default function ForgotPasswordPage() {
     setMessage("Sending reset link...");
 
     try {
-      const response = await fetch(`${API_BASE_URL}/password_reset/`, {
+      const response = await fetch(`http://192.168.18.220:8000/api/forgot-password/
+
+`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -26,6 +28,7 @@ export default function ForgotPasswordPage() {
 
       if (!response.ok) {
         const errorText = await response.text();
+        console.log("hello");
         if (errorText.includes("<html>")) {
           throw new Error("Backend Server Error (500). Please check your Render logs.");
         }
@@ -33,6 +36,7 @@ export default function ForgotPasswordPage() {
       }
 
       setSuccess(true);
+      console.log("Hello");
       setMessage("Success! Please check your email inbox for the reset link.");
     } catch (error: any) {
       setMessage(error.message);
@@ -44,23 +48,23 @@ export default function ForgotPasswordPage() {
   return (
     <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
       {loading && <div className="status-toast">Working...</div>}
-      
+
       <div className="card auth-card" style={{ width: '100%', maxWidth: '400px' }}>
         <h2 style={{ marginBottom: '10px' }}>Reset Password</h2>
         <p style={{ color: success ? "var(--primary)" : "var(--text-muted)", marginBottom: '20px', fontSize: '14px' }}>
           {message}
         </p>
-        
+
         {!success ? (
           <form onSubmit={handleReset}>
             <div className="form-group">
               <label>Email Address</label>
-              <input 
+              <input
                 type="email"
                 placeholder="your@email.com"
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                required 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
             <button className="btn-primary" type="submit" style={{ width: '100%' }} disabled={loading}>
@@ -72,7 +76,7 @@ export default function ForgotPasswordPage() {
             Back to Login
           </button>
         )}
-        
+
         <div style={{ marginTop: "20px", textAlign: "center", fontSize: "14px" }}>
           <Link href="/login" style={{ color: "var(--text-muted)", textDecoration: "none" }}>
             ← Back to Sign In

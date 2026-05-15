@@ -79,6 +79,11 @@ export default function ProfilePage() {
     const file = fileInputRef.current?.files?.[0];
     if (!file) return;
 
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("File too large. Maximum size is 5MB.");
+      return;
+    }
+
     let token = localStorage.getItem("book_api_access");
     if (!token) { router.push("/login"); return; }
 
@@ -88,11 +93,16 @@ export default function ProfilePage() {
       const formData = new FormData();
       formData.append("profile_picture", file);
 
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+
       let res = await fetch(`${API_BASE_URL}/profile/update/`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
+        signal: controller.signal,
       });
+      clearTimeout(timeout);
 
       if (res.status === 401) {
         token = await refreshAccessToken();
@@ -123,7 +133,11 @@ export default function ProfilePage() {
       if (fileInputRef.current) fileInputRef.current.value = "";
       setMessage("Profile picture updated!");
     } catch (err: any) {
-      setMessage(err.message);
+      if (err.name === "AbortError") {
+        setMessage("Upload timed out. Try a smaller image.");
+      } else {
+        setMessage(err.message);
+      }
     } finally {
       setUploading(false);
     }
